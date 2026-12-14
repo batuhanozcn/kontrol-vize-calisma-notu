@@ -85,6 +85,22 @@ code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.92em}
 .sol .box{margin:14px 0}
 .kareli{height:190px;margin:14px -22px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background-color:transparent;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;opacity:.85}
 @media print{.kareli{height:260px}}
+@media print{
+  .figc,.figcard,.ex,.box,.kareli,table,tr,figure,svg,h2,h3,h4{break-inside:avoid;page-break-inside:avoid}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  .figgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .figgrid>.figcard{margin:0;min-width:0}
+  div[style*="overflow-x"]{overflow:visible!important}
+  svg{max-width:100%!important;height:auto!important;zoom:1!important}
+  .figcard svg,.figc svg{max-width:92%!important}
+  html.pdfp .q,.q{break-inside:auto!important;page-break-inside:auto!important}
+  html.pdfp.pdfnosol .q{break-inside:avoid!important;page-break-inside:avoid!important}
+  p,li,.step,.qb>*{orphans:3;widows:3}
+  html.pdfp body,html.pdfp main,html.pdfp .pdf-src{min-width:0!important;width:auto!important;max-width:100%!important;box-sizing:border-box}
+  html.pdfp .q{box-sizing:border-box;max-width:100%;overflow:visible!important}
+  html.pdfp .figgrid{max-width:100%}
+}
+@page{size:A4;margin:10mm}
 html.pdfp{--bg:#fff;--card:#fff;--ink:#111;--muted:#444;--line:#c9ced6;--accent:#1f5fbf;--accent-soft:#e8f0fc;--ok:#1a7f4b;--ok-soft:#e5f5ec;--warn:#9a5b00;--warn-soft:#fff3dc;--bad:#b3261e;--bad-soft:#fdeceb;--code:#f1f3f7;color-scheme:light}
 @media print{
   html.pdfp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -592,9 +608,9 @@ FIG.superpos = function(){
 var FIG = window.FIG;
 function pl(t){ return t.replace(/[_{}]/g,'').length; }
 function grid(arr,min){
-  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax('+(min||440)+'px,1fr));gap:12px;margin:14px 0">'+
+  return '<div class="figgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax('+(min||440)+'px,1fr));gap:12px;margin:14px 0">'+
     arr.map(function(a){
-      return '<div style="border:1px solid var(--line);border-radius:10px;padding:8px 12px 4px;background:var(--card)">'+
+      return '<div class="figcard" style="border:1px solid var(--line);border-radius:10px;padding:8px 12px 4px;background:var(--card)">'+
         (a[0]?'<div style="font-weight:700;font-size:13.5px;color:var(--muted);margin-bottom:2px">'+a[0]+'</div>':'')+
         '<div style="overflow-x:auto">'+a[1]+'</div></div>';
     }).join('')+'</div>';
@@ -1086,9 +1102,9 @@ FIG.firstOrder=function(){
 };
 
 FIG.impulse1=function(){
-  var cv=[{f:function(t){return Math.exp(-t)},col:COL[0]}];
-  var ex=function(X,Y){var s='';[[0,1,'t=0: c=1/τ'],[1,Math.exp(-1),'t=τ: %37']].forEach(function(p){s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="3.5" fill="#dc2626"/><text x="'+(X(p[0])+8)+'" y="'+(Y(p[1])+(p[0]?-8:14))+'" font-size="12" fill="#dc2626">'+p[2]+'</text>'});return s;};
-  return '<div class="figc" style="margin:12px 0"><div style="font-weight:700;font-size:13.5px;color:var(--muted)">Birim darbe cevabı  $c(t)=\\frac1\\tau e^{-t/\\tau}$  (burada τ=1 s için çizildi: ekseni τ ile ölçekle)</div>'+plot(cv,{tmax:5,ymax:1.2,xstep:1,ystep:.2,noref:1,extra:ex})+'</div>';
+  var cv=[{f:function(t){return 1000*Math.exp(-t)},col:COL[0]}];
+  var ex=function(X,Y){var s='';[[0,1000,'t=0: c=1/τ=1000'],[1,1000*Math.exp(-1),'t=τ=1 ms: 368 (%37)']].forEach(function(p){s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="3.5" fill="#dc2626"/><text x="'+(X(p[0])+8)+'" y="'+(Y(p[1])+(p[0]?-8:14))+'" font-size="12" fill="#dc2626">'+p[2]+'</text>';});return s;};
+  return '<div class="figc" style="margin:12px 0"><div style="font-weight:700;font-size:13.5px;color:var(--muted)">Birim darbe cevabı  $c(t)=1000\\,e^{-1000t}$  (τ = RC = 1 ms; yatay eksen ms cinsinden)</div>'+plot(cv,{tmax:5,ymax:1200,xstep:1,ystep:200,extra:ex})+'</div>';
 };
 FIG.ramp1=function(){
   var cv=[{f:function(t){return t},col:COL[1],lab:'r(t)=t',lx:4.2,ly:4.6},{f:function(t){return t-1+Math.exp(-t)},col:COL[0],lab:'c(t)',lx:4.4,ly:2.6}];
@@ -1791,6 +1807,42 @@ FIG.dcDevreK=function(){
   s+=T(300,206+0,'','middle',1);
   return SV(520,232,s,'DC motor devresi');
 };
+
+/* ---------- Test girişleri (KS_07): darbe, basamak, rampa, parabol ---------- */
+FIG.giris=function(kind){
+  var W=300,H=190,x0=40,y0=150,s='';
+  s+=ln(x0,y0,x0+240,y0,1.6)+ln(x0,y0,x0,y0-140,1.6)+T(x0+246,y0+5,'t','start',14)+T(x0+6,y0-134,'r(t)','start',13);
+  var lab='',pts='';
+  if(kind==='darbe'){
+    s+=ln(x0,y0,x0,y0-110,3.2)+'<polygon points="'+(x0-6)+','+(y0-104)+' '+x0+','+(y0-120)+' '+(x0+6)+','+(y0-104)+'" fill="currentColor"/>'+T(x0+14,y0-100,'δ(t): yalnız t=0’da','start',13)+ln(x0,y0,x0+220,y0,3);
+    s+=T(x0-6,y0-108,'1','end',13);
+  } else if(kind==='basamak'){
+    s+=ln(x0,y0,x0,y0-80,1)+'<polyline points="'+x0+','+y0+' '+x0+','+(y0-80)+' '+(x0+220)+','+(y0-80)+'" fill="none" stroke="currentColor" stroke-width="3"/>'+T(x0-6,y0-76,'1','end',13)+T(x0+120,y0-90,'u(t)=1 (t>0)','middle',13)+'<line x1="'+x0+'" y1="'+(y0-80)+'" x2="'+(x0+220)+'" y2="'+(y0-80)+'" stroke="currentColor" stroke-width="0"/>';
+  } else if(kind==='rampa'){
+    s+='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+190)+'" y2="'+(y0-120)+'" stroke="currentColor" stroke-width="3"/>'+T(x0+120,y0-100,'r=t (eğim 1)','end',13);
+    s+='<line x1="'+(x0+90)+'" y1="'+y0+'" x2="'+(x0+150)+'" y2="'+y0+'" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>'+T(x0+160,y0-4,'','start',1);
+  } else {
+    var p=[];for(var i=0;i<=40;i++){var u=i/40;p.push((x0+u*220).toFixed(1)+','+(y0-u*u*125).toFixed(1));}
+    s+='<polyline points="'+p.join(' ')+'" fill="none" stroke="currentColor" stroke-width="3"/>'+T(x0+110,y0-90,'r=t²','end',13);
+  }
+  return SV(W,H,s,'Test girişi: '+kind);
+};
+
+/* ---------- Grafik okuma: farklı τ ile basamak cevapları ---------- */
+FIG.tauKars=function(){
+  var x0=50,y0=190,W=380,Hh=150,s='';
+  s+=ln(x0,y0,x0+W+20,y0,1.6)+ln(x0,y0,x0,y0-Hh-20,1.6)+T(x0+W+24,y0+5,'t','start',14)+T(x0+6,y0-Hh-16,'c(t)','start',13);
+  s+='<line x1="'+x0+'" y1="'+(y0-Hh)+'" x2="'+(x0+W)+'" y2="'+(y0-Hh)+'" stroke="currentColor" stroke-width="1" stroke-dasharray="5 4"/>'+T(x0-6,y0-Hh+4,'1','end',13)+T(x0+W-4,y0-Hh-8,'giriş = son değer','end',12);
+  s+='<line x1="'+x0+'" y1="'+(y0-Hh*0.632)+'" x2="'+(x0+W)+'" y2="'+(y0-Hh*0.632)+'" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>'+T(x0-6,y0-Hh*0.632+4,'0.632','end',12);
+  var cols=['#2563eb','#16a34a','#dc2626'], taus=[40,90,170], nm=['T₁ (en küçük, en hızlı)','T₂','T₃ (en büyük, en yavaş)'];
+  taus.forEach(function(tau,i){
+    var p=[];for(var k=0;k<=80;k++){var x=k/80*W;p.push((x0+x).toFixed(1)+','+(y0-Hh*(1-Math.exp(-x/tau))).toFixed(1));}
+    s+='<polyline points="'+p.join(' ')+'" fill="none" stroke="'+cols[i]+'" stroke-width="2.6"/>';
+    s+='<line x1="'+(x0+tau)+'" y1="'+y0+'" x2="'+(x0+tau)+'" y2="'+(y0-Hh*0.632)+'" stroke="'+cols[i]+'" stroke-width="1.2" stroke-dasharray="3 3"/>'+'<circle cx="'+(x0+tau)+'" cy="'+(y0-Hh*0.632)+'" r="3.5" fill="'+cols[i]+'"/>'+_tx(x0+tau,y0+16,'τ'+(i+1),'middle',13);
+    s+='<rect x="'+(x0+W-150)+'" y="'+(y0-60+i*18)+'" width="12" height="4" fill="'+cols[i]+'"/>'+T(x0+W-132,y0-55+i*18,nm[i],'start',12);
+  });
+  return SV(W+90,y0+30,s,'Farklı zaman sabitleri');
+};
 })();
 </script>
 <script>
@@ -1912,13 +1964,57 @@ $$F(s)=\mathcal L\{f(t)\}=\int_0^\infty f(t)\,e^{-st}\,dt$$
 <div class="ex"><span class="t">Örnek 2-1 (slayt).</span> Birim basamak $f(t)=1$: $F(s)=\int_0^\infty e^{-st}dt=\left[-\dfrac1s e^{-st}\right]_0^\infty=\dfrac1s$.</div>
 <div class="ex"><span class="t">Örnek 2-3 (slayt).</span> $f(t)=e^{-at}$: $F(s)=\int_0^\infty e^{-(s+a)t}dt=\dfrac1{s+a}$.</div>
 <div class="ex"><span class="t">Örnek 2-2 (slayt).</span> $f(t)=5t+2$: $F(s)=\dfrac5{s^2}+\dfrac2s$.</div>
-<table>
-<tr><th>$f(t)$</th><th>$F(s)$</th><th>$f(t)$</th><th>$F(s)$</th></tr>
-<tr><td>$\delta(t)$ (birim darbe)</td><td>$1$</td><td>$e^{-at}$</td><td>$\dfrac1{s+a}$</td></tr>
-<tr><td>$u(t)$ (birim basamak)</td><td>$\dfrac1s$</td><td>$te^{-at}$</td><td>$\dfrac1{(s+a)^2}$</td></tr>
-<tr><td>$t$ (birim rampa)</td><td>$\dfrac1{s^2}$</td><td>$\sin\omega t$</td><td>$\dfrac{\omega}{s^2+\omega^2}$</td></tr>
-<tr><td>$\dfrac{t^n}{n!}$</td><td>$\dfrac1{s^{n+1}}$</td><td>$\cos\omega t$</td><td>$\dfrac{s}{s^2+\omega^2}$</td></tr>
+<div class="box tip"><span class="t">Nasıl okunur?</span>Sol sütun <b>zaman düzlemi</b> $f(t)$, sağ sütun onun <b>Laplace dönüşümü</b> $F(s)=\mathcal L\{f(t)\}$. Soldan sağa giderken dönüşüm, sağdan sola giderken ters Laplace uygularsın. Her satır tek bir çift.</div>
+<table class="lap">
+<tr><th colspan="4" style="text-align:left">A) Temel giriş işaretleri</th></tr>
+<tr><th>İşaret</th><th>$f(t)$ (zaman)</th><th>$F(s)=\mathcal L\{f(t)\}$ (s-düzlemi)</th><th>Not</th></tr>
+<tr><td>Birim darbe</td><td>$\delta(t)$</td><td>$1$</td><td>$t=0$’da dürtü</td></tr>
+<tr><td>Birim basamak</td><td>$u(t)=1$</td><td>$\dfrac1s$</td><td>$t\ge0$ için sabit 1</td></tr>
+<tr><td>Birim rampa</td><td>$t$</td><td>$\dfrac1{s^2}$</td><td>$5t\Rightarrow 5/s^2$</td></tr>
+<tr><td>Genel kuvvet</td><td>$\dfrac{t^n}{n!}$</td><td>$\dfrac1{s^{n+1}}$</td><td>$n=1$ rampa, $n=2$: $t^2/2\to1/s^3$</td></tr>
+<tr><th colspan="4" style="text-align:left">B) Üstel ve sinüzoidal</th></tr>
+<tr><th>İşaret</th><th>$f(t)$ (zaman)</th><th>$F(s)=\mathcal L\{f(t)\}$ (s-düzlemi)</th><th>Not</th></tr>
+<tr><td>Üstel</td><td>$e^{-at}$</td><td>$\dfrac1{s+a}$</td><td>kutup $s=-a$</td></tr>
+<tr><td>Rampalı üstel</td><td>$t\,e^{-at}$</td><td>$\dfrac1{(s+a)^2}$</td><td>katlı kutup</td></tr>
+<tr><td>Sinüs</td><td>$\sin\omega t$</td><td>$\dfrac{\omega}{s^2+\omega^2}$</td><td>kutuplar $\pm j\omega$</td></tr>
+<tr><td>Kosinüs</td><td>$\cos\omega t$</td><td>$\dfrac{s}{s^2+\omega^2}$</td><td>kutuplar $\pm j\omega$</td></tr>
 </table>
+<p style="font-size:.9em;color:var(--muted)">Ezber ipucu: paydadaki $s$ kuvveti, zamandaki $t$ kuvvetinden bir fazladır; $e^{-at}$ geldiğinde $s$ yerine $s+a$ yazılır.</p>
+<h4>Genişletilmiş Laplace dönüşüm çiftleri tablosu</h4>
+<p>Sınavda ve sonraki konularda (blok diyagram, 1. ve 2. mertebe sistemler) en çok işine yarayanlar. Sol sütun $f(t)$ ($t\ge0$), sağ sütun $F(s)=\mathcal L\{f(t)\}$.</p>
+<table class="lap">
+<tr><th>No</th><th>$f(t)$ (zaman)</th><th>$F(s)$ (s-düzlemi)</th><th>Nerede çıkar?</th></tr>
+<tr><th colspan="4" style="text-align:left">Temel işaretler</th></tr>
+<tr><td>1</td><td>$\delta(t)$</td><td>$1$</td><td>darbe girişi</td></tr>
+<tr><td>2</td><td>$u(t)$ (birim basamak)</td><td>$\dfrac1s$</td><td>basamak girişi</td></tr>
+<tr><td>3</td><td>$t$ (birim rampa)</td><td>$\dfrac1{s^2}$</td><td>rampa girişi, hız hatası</td></tr>
+<tr><td>4</td><td>$\dfrac{t^n}{n!}$</td><td>$\dfrac1{s^{n+1}}$</td><td>$t^2/2\to1/s^3$ (parabol)</td></tr>
+<tr><th colspan="4" style="text-align:left">Üstel işaretler ($a>0$ ise sönümlü)</th></tr>
+<tr><td>5</td><td>$e^{-at}$</td><td>$\dfrac1{s+a}$</td><td>tek gerçek kutup</td></tr>
+<tr><td>6</td><td>$t\,e^{-at}$</td><td>$\dfrac1{(s+a)^2}$</td><td>katlı kutup</td></tr>
+<tr><td>7</td><td>$\dfrac{t^n}{n!}e^{-at}$</td><td>$\dfrac1{(s+a)^{n+1}}$</td><td>$n+1$ katlı kutup</td></tr>
+<tr><td>8</td><td>$1-e^{-at}$</td><td>$\dfrac{a}{s(s+a)}$</td><td>1. mertebe basamak cevabı</td></tr>
+<tr><td>9</td><td>$\dfrac{e^{-at}-e^{-bt}}{b-a}$</td><td>$\dfrac1{(s+a)(s+b)}$</td><td>iki farklı gerçek kutup</td></tr>
+<tr><th colspan="4" style="text-align:left">Sinüzoidal işaretler</th></tr>
+<tr><td>10</td><td>$\sin\omega t$</td><td>$\dfrac{\omega}{s^2+\omega^2}$</td><td>kutuplar $\pm j\omega$</td></tr>
+<tr><td>11</td><td>$\cos\omega t$</td><td>$\dfrac{s}{s^2+\omega^2}$</td><td>kutuplar $\pm j\omega$</td></tr>
+<tr><td>12</td><td>$1-\cos\omega t$</td><td>$\dfrac{\omega^2}{s(s^2+\omega^2)}$</td><td></td></tr>
+<tr><td>13</td><td>$\sinh\omega t$</td><td>$\dfrac{\omega}{s^2-\omega^2}$</td><td>kararsız (gerçek kutup $+\omega$)</td></tr>
+<tr><td>14</td><td>$\cosh\omega t$</td><td>$\dfrac{s}{s^2-\omega^2}$</td><td></td></tr>
+<tr><th colspan="4" style="text-align:left">Sönümlü salınım (karmaşık kutuplar)</th></tr>
+<tr><td>15</td><td>$e^{-at}\sin\omega t$</td><td>$\dfrac{\omega}{(s+a)^2+\omega^2}$</td><td>kutuplar $-a\pm j\omega$</td></tr>
+<tr><td>16</td><td>$e^{-at}\cos\omega t$</td><td>$\dfrac{s+a}{(s+a)^2+\omega^2}$</td><td></td></tr>
+<tr><td>17</td><td>$\dfrac{\omega_n}{\sqrt{1-\zeta^2}}e^{-\zeta\omega_nt}\sin\omega_dt$</td><td>$\dfrac{\omega_n^2}{s^2+2\zeta\omega_ns+\omega_n^2}$</td><td>2. mertebe sistem (impuls cevabı), $\omega_d=\omega_n\sqrt{1-\zeta^2}$</td></tr>
+<tr><td>18</td><td>$t\sin\omega t$</td><td>$\dfrac{2\omega s}{(s^2+\omega^2)^2}$</td><td>rezonans</td></tr>
+<tr><td>19</td><td>$t\cos\omega t$</td><td>$\dfrac{s^2-\omega^2}{(s^2+\omega^2)^2}$</td><td></td></tr>
+<tr><th colspan="4" style="text-align:left">Gecikme (öteleme)</th></tr>
+<tr><td>20</td><td>$\delta(t-T)$</td><td>$e^{-Ts}$</td><td>$T$ kadar geciken darbe</td></tr>
+<tr><td>21</td><td>$u(t-T)$</td><td>$\dfrac{e^{-Ts}}{s}$</td><td>geciken basamak</td></tr>
+</table>
+<div class="box tip"><span class="t">Üç hızlı kural (tablo dışı dönüşümler için)</span>
+<b>Kayma:</b> $\mathcal L\{e^{-at}f(t)\}=F(s+a)$ (15 ve 16 buradan çıkar). &nbsp;
+<b>Türev:</b> $\mathcal L\{\dot f\}=sF(s)-f(0)$. &nbsp;
+<b>İntegral:</b> $\mathcal L\{\int_0^tf\}=\dfrac{F(s)}s$.</div>
 <p>Temel giriş fonksiyonları: birim basamak, birim darbe (Dirac), birim rampa. Slaytta el yazısıyla: darbe $t=0$’da, rampa $t\ge0$ için $A\cdot t$.</p>
 
 <h3>2.5 Laplace dönüşüm teoremleri (7 madde)</h3>
@@ -1934,29 +2030,69 @@ $$F(s)=\mathcal L\{f(t)\}=\int_0^\infty f(t)\,e^{-st}\,dt$$
 <div class="box warn"><span class="t">Son değer teoremi tuzağı</span>$sF(s)$’in kutupları arasında sağ yarı düzlemde ya da $j\omega$ ekseninde ($s=0$ hariç) kutup varsa teorem <b>uygulanmaz</b>. Örn. $\cos 2t$ için $sF=\dfrac{s^2}{s^2+4}\to0$ çıkar ama $f(\infty)$ yoktur (salınır).</div>
 <div class="ex"><span class="t">Slayttaki RC örneği.</span> $V_2(s)=\dfrac{a}{s(s+a)}$: ilk değer $\lim_{s\to\infty}s\dfrac{a}{s(s+a)}=0$; son değer $\lim_{s\to0}\dfrac{a}{s+a}=1$.</div>
 
-<h3>2.6 Ters Laplace – kısmi kesirlere ayırma</h3>
-<h4>(a) Katsız gerçek kutuplar</h4>
+<h3>2.6 Kısmi kesirlere ayırma (ters Laplace’ın anahtarı)</h3>
+<h4>2.6.1 Neden gerekli?</h4>
+<p>Tabloda yalnızca <b>basit</b> parçaların tersi var: $\dfrac1{s+a}$, $\dfrac1{(s+a)^2}$, $\dfrac{\omega}{s^2+\omega^2}$ gibi. Oysa sistemlerden çıkan $F(s)$ çoğunlukla <b>büyük bir kesirdir</b>. Çözüm: büyük kesri tablodaki basit kesirlerin toplamına bölmek, her birinin tersini tablodan alıp toplamak.</p>
+<div class="box tip"><span class="t">Genel akış</span>$F(s)=\dfrac{\text{pay}}{\text{payda}}$ → <b>1)</b> paydayı çarpanlarına ayır (kutuplar) → <b>2)</b> her çarpan için bir basit kesir yaz → <b>3)</b> katsayıları bul → <b>4)</b> her terimi tablodan $t$’ye çevir.</div>
+<h4>2.6.2 Önce kontrol: kesir “düzgün” mü?</h4>
+<p>Pay derecesi payda derecesinden <b>küçük</b> olmalıdır (düzgün kesir). Eşit ya da büyükse önce <b>polinom bölmesi</b> yap: bölüm polinom kısmı olur ($1\to\delta(t)$, $s\to\delta'(t)$), kalan düzgün kesirdir.</p>
+<h4>2.6.3 Dört durum: kutbun türüne göre biçim</h4>
+<table>
+<tr><th>Paydadaki çarpan</th><th>Kutup türü</th><th>Yazılacak terimler</th><th>Ters Laplace</th></tr>
+<tr><td>$(s+a)$</td><td>gerçek, tek</td><td>$\dfrac{K}{s+a}$</td><td>$Ke^{-at}$</td></tr>
+<tr><td>$(s+a)^m$</td><td>gerçek, <b>katlı</b> ($m$ kat)</td><td>$\dfrac{C_m}{(s+a)^m}+\dots+\dfrac{C_1}{s+a}$</td><td>$\dfrac{C_m\,t^{m-1}}{(m-1)!}e^{-at}+\dots+C_1e^{-at}$</td></tr>
+<tr><td>$s^2+bs+c$ (kökler karmaşık)</td><td>karmaşık eşlenik çift</td><td>$\dfrac{Bs+D}{s^2+bs+c}$</td><td>$e^{-\sigma t}(\cdots\cos\omega t+\cdots\sin\omega t)$</td></tr>
+<tr><td>pay derecesi $\ge$ payda derecesi</td><td>düzgün olmayan kesir</td><td>önce polinom bölmesi</td><td>$\delta(t),\ \delta'(t)\dots$ + kalan terimler</td></tr>
+</table>
+<h4>2.6.4 Durum 1 – Katsız gerçek kutuplar (kapatma yöntemi)</h4>
 $$F(s)=\frac{Q(s)}{(s+s_1)(s+s_2)\cdots(s+s_n)}=\frac{K_1}{s+s_1}+\dots+\frac{K_n}{s+s_n},\quad K_i=\lim_{s\to-s_i}(s+s_i)F(s)$$
-<p>Yani her çarpanı sıfır yapan $s$ değeri için o çarpanı kapatıp kalanı hesaplarsın (“kapatma yöntemi”).</p>
-<div class="ex"><span class="t">Örnek 2-4 (slayt).</span> $G(s)=\dfrac{5s+3}{(s+1)(s+2)(s+3)}$.<br>
+<p><b>Kapatma yöntemi:</b> $K_i$’yi bulmak için $F(s)$’te $(s+s_i)$ çarpanını <b>kapat (sil)</b>, geri kalan ifadede $s=-s_i$ yaz.</p>
+<div class="ex"><span class="t">Örnek 2-4 (slayt).</span> $G(s)=\dfrac{5s+3}{(s+1)(s+2)(s+3)}=\dfrac{K_1}{s+1}+\dfrac{K_2}{s+2}+\dfrac{K_3}{s+3}$.<br>
 $K_1=\dfrac{5(-1)+3}{(-1+2)(-1+3)}=\dfrac{-2}{2}=-1$, $K_2=\dfrac{5(-2)+3}{(-2+1)(-2+3)}=\dfrac{-7}{-1}=7$, $K_3=\dfrac{5(-3)+3}{(-3+1)(-3+2)}=\dfrac{-12}{2}=-6$.<br>
 $g(t)=-e^{-t}+7e^{-2t}-6e^{-3t}$.</div>
-<h4>(b) Katlı kutup</h4>
-<p>$(s+p)^m$ çarpanı varsa: $\dfrac{C_m}{(s+p)^m}+\dfrac{C_{m-1}}{(s+p)^{m-1}}+\dots+\dfrac{C_1}{s+p}$ ve
-$$C_{m-j}=\frac1{j!}\left.\frac{d^j}{ds^j}\Big[(s+p)^mF(s)\Big]\right|_{s=-p}.$$
-Önce katsız kutuplar klasik yöntemle, sonra katlı kutbun katsayıları türevle bulunur. Ters dönüşüm: $\dfrac{1}{(s+p)^n}\to\dfrac{t^{n-1}}{(n-1)!}e^{-pt}$.</p>
+<h4>2.6.5 Durum 2 – Katlı kutup</h4>
+<p>$(s+p)^m$ çarpanı varsa, <b>her kuvvet için ayrı terim</b> yazılır (ihmal edersen çözüm yanlış olur):
+$$\frac{C_m}{(s+p)^m}+\frac{C_{m-1}}{(s+p)^{m-1}}+\dots+\frac{C_1}{s+p},\qquad C_{m-j}=\frac1{j!}\left.\frac{d^j}{ds^j}\Big[(s+p)^mF(s)\Big]\right|_{s=-p}$$
+En yüksek kuvvetin katsayısı ($C_m$) kapatma yöntemiyle, diğerleri türevle bulunur. Ters dönüşüm: $\dfrac1{(s+p)^n}\to\dfrac{t^{n-1}}{(n-1)!}e^{-pt}$.</p>
 <div class="ex"><span class="t">Örnek (katlı kutup).</span> $F(s)=\dfrac{3s+5}{(s+1)^2(s+3)}=\dfrac{A}{(s+1)^2}+\dfrac{B}{s+1}+\dfrac{C}{s+3}$.<br>
 $A=\dfrac{3(-1)+5}{-1+3}=1$, $C=\dfrac{3(-3)+5}{(-3+1)^2}=-1$, $B=\dfrac d{ds}\Big[\dfrac{3s+5}{s+3}\Big]_{s=-1}=\dfrac{4}{(s+3)^2}\Big|_{-1}=1$.<br>
 $f(t)=te^{-t}+e^{-t}-e^{-3t}$.</div>
-<div class="box tip"><span class="t">Hızlı kontrol</span>Pay derecesi payda derecesinden en az 2 küçükse $K_1+K_2+\dots=0$ olmalıdır (bütün <i>$1/(s+p)$</i> katsayılarının toplamı). Ayrıca $t=0$’da $f(0)=\lim sF(s)$ ile eşleşmeli.</div>
+<h4>2.6.6 Durum 3 – Karmaşık eşlenik kutuplar</h4>
+<p>Payda ikinci dereceden ve kökleri karmaşıksa ($b^2<4c$) çarpan <b>ayrılmaz</b>; terim $\dfrac{Bs+D}{s^2+bs+c}$ yazılır. Sonra paydayı <b>tam kareye</b> tamamla: $s^2+bs+c=(s+\sigma)^2+\omega^2$ ve payı $(s+\sigma)$ ile $\omega$ cinsinden yaz:</p>
+$$\frac{s+\sigma}{(s+\sigma)^2+\omega^2}\to e^{-\sigma t}\cos\omega t,\qquad \frac{\omega}{(s+\sigma)^2+\omega^2}\to e^{-\sigma t}\sin\omega t$$
+<div class="ex"><span class="t">Örnek (karmaşık kutuplar).</span> $F(s)=\dfrac{10}{s(s^2+2s+5)}=\dfrac{A}{s}+\dfrac{Bs+D}{s^2+2s+5}$.<br>
+$A=\dfrac{10}{5}=2$. Payda eşitleyip: $10=2(s^2+2s+5)+(Bs+D)s$ ⇒ $s^2$: $2+B=0\Rightarrow B=-2$; $s$: $4+D=0\Rightarrow D=-4$.<br>
+$s^2+2s+5=(s+1)^2+2^2$ ve $-2s-4=-2(s+1)-2$ ⇒ $\ \dfrac{-2(s+1)-2}{(s+1)^2+2^2}=-2\dfrac{s+1}{(s+1)^2+2^2}-1\cdot\dfrac{2}{(s+1)^2+2^2}$.<br>
+$f(t)=2-2e^{-t}\cos2t-e^{-t}\sin2t$. Kontrol: $f(0)=0$ ✓, $f(\infty)=2=\lim_{s\to0}sF(s)$ ✓.</div>
+<h4>2.6.7 Durum 4 – Pay derecesi payda derecesine eşit veya büyük</h4>
+<div class="ex"><span class="t">Örnek.</span> $F(s)=\dfrac{s^2+5s+5}{(s+1)(s+2)}$. Payda $=s^2+3s+2$; bölünce $F(s)=1+\dfrac{2s+3}{(s+1)(s+2)}$.<br>
+Kalan: $\dfrac{2s+3}{(s+1)(s+2)}=\dfrac{1}{s+1}+\dfrac{1}{s+2}$ (kapatma: $K_1=\dfrac{1}{1}=1$, $K_2=\dfrac{-1}{-1}=1$).<br>
+$f(t)=\delta(t)+e^{-t}+e^{-2t}$. Başındaki $1$ bir <b>darbe</b> verir.</div>
+<h4>2.6.8 Hızlı kontroller ve sık hatalar</h4>
+<div class="box tip"><span class="t">Hızlı kontrol</span>Pay derecesi payda derecesinden en az 2 küçükse tüm $\dfrac1{s+p}$ katsayılarının toplamı $0$ olmalıdır (örn. yukarıda $B+C=0$). Ayrıca $f(0)=\lim_{s\to\infty}sF(s)$ ile $f(\infty)=\lim_{s\to0}sF(s)$ (kutuplar sol yarı düzlemdeyse) eşleşmeli.</div>
+<ul>
+<li><b>Katlı kutupta</b> yalnızca en yüksek kuvveti yazıp alt kuvvetleri unutmak.</li>
+<li>Kapatma yöntemini <b>katlı kutba</b> doğrudan uygulayıp sadece $C_m$’yi bulmak; diğerleri türev ister.</li>
+<li>Karmaşık kutbu gerçek çarpanlara bölmeye çalışmak: yerine $Bs+D$ yaz.</li>
+<li>Pay derecesi $\ge$ payda iken bölme yapmadan devam etmek.</li>
+<li>$e^{-\sigma t}$ çarpanını ($s+\sigma$ kaymasını) unutmak.</li>
+</ul>
 
 <h3>2.7 Diferansiyel denklemi Laplace ile çözme</h3>
+<div class="box tip"><span class="t">Bu bölümde kullanılan Laplace bilgileri</span>
+<b>(i)</b> Türev: $\mathcal L\{\dot y\}=sY(s)-y(0)$ &nbsp;·&nbsp; <b>(ii)</b> 2. türev: $\mathcal L\{\ddot y\}=s^2Y(s)-s\,y(0)-\dot y(0)$ &nbsp;·&nbsp; <b>(iii)</b> Sabit: $\mathcal L\{k\}=\dfrac ks$ &nbsp;·&nbsp; <b>(iv)</b> Doğrusallık: $\mathcal L\{af+bg\}=aF+bG$ &nbsp;·&nbsp; <b>(v)</b> Kısmi kesir (2.6) &nbsp;·&nbsp; <b>(vi)</b> $\dfrac1s\to1$, $\ \dfrac1{s+a}\to e^{-at}$ (tablo).</div>
 <ol>
 <li>Her terimin Laplace dönüşümünü al (başlangıç koşullarını türev teoremine koy).</li>
 <li>$Y(s)$ için cebirsel çöz.</li>
 <li>Kısmi kesre ayır.</li>
 <li>Ters dönüşümle $y(t)$’yi bul; $y(0)$ ve $y'(0)$’ı sağladığını kontrol et.</li>
 </ol>
+<div class="ex"><span class="t">Örnek (adım adım).</span> $\ddot y+3\dot y+2y=4$, $\ y(0)=0,\ \dot y(0)=1$.<br>
+<b>Adım 1 – Her terimin Laplace’ı:</b> $\ddot y\to s^2Y-s\cdot0-1=s^2Y-1$ <i>(ii)</i>, $\ 3\dot y\to3(sY-0)=3sY$ <i>(i)</i>, $\ 2y\to2Y$, $\ 4\to\dfrac4s$ <i>(iii)</i>.<br>
+<b>Adım 2 – Y için çöz:</b> $(s^2Y-1)+3sY+2Y=\dfrac4s\Rightarrow Y(s^2+3s+2)=1+\dfrac4s=\dfrac{s+4}{s}$ ⇒ $Y(s)=\dfrac{s+4}{s(s+1)(s+2)}$.<br>
+<b>Adım 3 – Kısmi kesir (kapatma):</b> $A=\dfrac{4}{1\cdot2}=2$ ($s=0$), $B=\dfrac{-1+4}{(-1)(-1+2)}=-3$ ($s=-1$), $D=\dfrac{-2+4}{(-2)(-2+1)}=1$ ($s=-2$) ⇒ $Y=\dfrac2s-\dfrac3{s+1}+\dfrac1{s+2}$.<br>
+<b>Adım 4 – Ters Laplace</b> <i>(vi)</i>: $y(t)=2-3e^{-t}+e^{-2t}$.<br>
+<b>Kontrol:</b> $y(0)=2-3+1=0$ ✓; $\dot y(0)=3-2=1$ ✓; $t\to\infty$: $y\to2$ ve denklemden $2y=4$ ✓.</div>
 `,
 q:[
 {tag:'cikmis', src:'2020-21 Güz Vize S1 (10 p)', q:String.raw`
@@ -1999,6 +2135,9 @@ konu: String.raw`
 <p>Fiziksel bir sistemin farklı girişlere nasıl tepki vereceğini bilmek için sistem modellenir; modeli olan sistemin bilgisayar benzetimi kolayca yapılır.</p>
 <div class="box def"><span class="t">Tanım</span>Doğrusal, zamanla değişmeyen (DZD / LTI) bir sistemin transfer fonksiyonu, <b>başlangıç koşulları sıfırken</b> çıkış fonksiyonunun Laplace dönüşümünün giriş fonksiyonunun Laplace dönüşümüne oranıdır; aynı zamanda <b>birim darbe (impuls) cevabının Laplace dönüşümüdür</b>.
 $$G(s)=\frac{C(s)}{R(s)}=\mathcal L\{g(t)\}$$</div>
+<div class="box tip"><span class="t">Bu bölümde kullanılan Laplace bilgileri</span>
+<b>(i)</b> Türev teoremi: $\mathcal L\{\dot c\}=sC(s)-c(0)$, $\ \mathcal L\{\ddot c\}=s^2C(s)-s\,c(0)-\dot c(0)$ &nbsp;·&nbsp; <b>(ii)</b> Doğrusallık: $\mathcal L\{af+bg\}=aF+bG$ &nbsp;·&nbsp; <b>(iii)</b> Başlangıç koşulları sıfır ($c(0)=\dot c(0)=0$) kabul edilir. (Konu 2.)</div>
+<p><b>Neden türev yerine $s$ yazıyoruz?</b> Türev teoremi <i>(i)</i> ile başlangıç koşulları sıfırken $\mathcal L\{\dot c\}=sC$, $\mathcal L\{\ddot c\}=s^2C$, yani $k$. türev $\to s^kC(s)$. Denklemin iki tarafına Laplace alıp $C(s)/R(s)$ oranını yazınca $G(s)$ çıkar. Örnek: $\ddot c+3\dot c+2c=r\Rightarrow(s^2+3s+2)C=R\Rightarrow G=\dfrac{1}{s^2+3s+2}$.</p>
 <p>Diferansiyel denklemden bulmak: her türev operatörü $\dfrac{d^k}{dt^k}$ yerine $s^k$ yazılır (başlangıç koşulları 0):</p>
 $$a_n\frac{d^nc}{dt^n}+\dots+a_1\dot c+a_0c=b_m\frac{d^mr}{dt^m}+\dots+b_0r\ \Rightarrow\ G(s)=\frac{b_ms^m+\dots+b_1s+b_0}{a_ns^n+\dots+a_1s+a_0}$$
 <div class="ex"><span class="t">Örnek (çıkmışlardaki kalıp).</span> $\overset{\cdot\cdot\cdot}{c}+3\ddot c+5\dot c+2c=\ddot r+5r\ \Rightarrow\ G(s)=\dfrac{s^2+5}{s^3+3s^2+5s+2}$. Sıfırlar $\pm j\sqrt5$; kutuplar $-0.547$ ve $-1.227\pm j1.468$ (hepsi sol yarı düzlemde → kararlı).<br>
@@ -2039,9 +2178,14 @@ $$a_n\frac{d^nc}{dt^n}+\dots+a_1\dot c+a_0c=b_m\frac{d^mr}{dt^m}+\dots+b_0r\ \Ri
 <li><b>Hata:</b> $E(s)=R(s)-B(s)$. Kontrolör hatayı sıfırlayacak kontrol sinyali $U(s)$’i üretir.</li>
 <li><b>İleri yol TF:</b> girişten çıkışa tüm blokların çarpımı ($G$). <b>Geri yol TF:</b> çıkıştan girişe ($H$). <b>Açık çevrim TF</b> $=GH$.</li>
 </ul>
+<div class="box tip"><span class="t">Kullanılan bilgiler ve türetme</span>
+<b>(i)</b> Hata (toplama noktası): $E=R-B$ &nbsp;·&nbsp; <b>(ii)</b> Geri besleme: $B=H\,C$ &nbsp;·&nbsp; <b>(iii)</b> İleri yol: $C=G\,E$ (TF tanımı $C(s)=G(s)E(s)$).</div>
+<p><b>Adım 1.</b> $C=GE$ içine $E=R-B=R-HC$ yaz: $C=G(R-HC)=GR-GHC$.<br>
+<b>Adım 2.</b> $C$’li terimleri sola topla: $C+GHC=GR\Rightarrow C(1+GH)=GR$.<br>
+<b>Adım 3.</b> $C$’yi çöz: $\dfrac CR=\dfrac{G}{1+GH}$. Hata için: $E=R-HC=R\left(1-\dfrac{GH}{1+GH}\right)=\dfrac{R}{1+GH}$ ⇒ $\dfrac ER=\dfrac1{1+GH}$.</p>
 $$\frac{C(s)}{R(s)}=\frac{G(s)}{1+G(s)H(s)},\qquad \frac{E(s)}{R(s)}=\frac1{1+G(s)H(s)}\quad(\text{negatif geri besleme})$$
 <p><b>Birim geri beslemeli sistem:</b> giriş ve çıkış aynı tipteyse ($H=1$): $T=\dfrac G{1+G}$.</p>
-<div class="ex"><span class="t">Örnek.</span> $G=\dfrac{K}{s(s+4)}$, $H=1$: $T=\dfrac{K}{s^2+4s+K}$. $K=3$: kutuplar $-1,-3$; $K=4$: $-2,-2$; $K=8$: $-2\pm j2$. Kazanç büyüdükçe kutuplar karmaşıklaşır, salınım artar.</div>
+<div class="ex"><span class="t">Örnek.</span> $G=\dfrac{K}{s(s+4)}$, $H=1$: $T=\dfrac{G}{1+G}=\dfrac{\frac{K}{s(s+4)}}{1+\frac{K}{s(s+4)}}$; pay ve paydayı $s(s+4)$ ile çarpınca $T=\dfrac{K}{s^2+4s+K}$. $K=3$: kutuplar $-1,-3$; $K=4$: $-2,-2$; $K=8$: $-2\pm j2$. Kazanç büyüdükçe kutuplar karmaşıklaşır, salınım artar.</div>
 
 <h3>3.6 Transfer fonksiyonuna göre sistem tipleri</h3>
 <p>Dinamik davranışı TF belirler; aynı TF’li farklı fiziksel sistemler benzer davranır.</p>
@@ -2094,7 +2238,7 @@ ${FIG.loop('R(s)','C(s)','K / (s(s+6)(s+7)(s+8))',null)}`,
 a:String.raw`
 <p><b>(a)</b> Tip-1 sistem: basamak hatası 0, bu yüzden %10 hata <b>rampa girişi</b> için istenir. $K_v=\lim_{s\to0}sG(s)=\dfrac{K}{6\cdot7\cdot8}=\dfrac{K}{336}$. $e_{ss}=\dfrac1{K_v}=\dfrac{336}{K}=0.1\Rightarrow K=3360$.</p>
 <p><b>(b)</b> Karakteristik denklem $s^4+21s^3+146s^2+336s+K=0$. Routh: $s^3$ satırı $21,\ 336$; $s^2$ satırı $130,\ K$; $s^1$ satırının ilk elemanı $336-\dfrac{21K}{130}$; $s^0$: $K$.</p>
-<p>$s^1$ elemanı $=0$ ⇒ $K_{cr}=\dfrac{336\cdot130}{21}=2080$. Kararlı aralık $0<K<2080$.</p>
+<p>$s^1$ elemanı $=0$ ⇒ $K_{cr}=\dfrac{336\cdot130}{21}=2080$. Kararlı aralık $0\lt K\lt 2080$.</p>
 <p><b>Yorum:</b> (a)’daki $K=3360>K_{cr}$ ⇒ bu kazançta sistem <b>kararsız</b>, %10 rampa hatası pratikte sağlanamaz. Routh kriteri slaytlarda yok; $K_{cr}$ için alternatif: $s=j\omega$ koyup reel ve sanal kısımları ayrı ayrı sıfırla.</p>`}
 ]
 });
@@ -2103,7 +2247,6 @@ a:String.raw`
 TOPICS.push({
 id:'k4', no:4, title:'Blok Diyagramlar ve İndirgeme', slide:'KS_04 – Blok Diyagramlar',
 konu: String.raw`
-<div class="box tip"><span class="t">Sınav önceliği: YÜKSEK</span>Çıkmış sorularda blok diyagram indirgeme neredeyse her sınavda var (özellikle <b>4 girişli tek çıkışlı</b> yapı). Aşağıdaki akış slaytların sırasını izler: toplama noktası → kurallar → Örnek 1–5 → SISO/SIMO/MISO/MIMO → Örnek 6–8.</div>
 <p><b>Not (slayt):</b> mekanik sistemlerdeki hız $v(t)$ ile elektrik devrelerindeki gerilim karışmasın diye elektrik devrelerinde gerilim <b>$u(t)\,/\,U(s)$</b> ile gösterilir.</p>
 
 <h3>4.1 Amaç</h3>
@@ -2126,6 +2269,18 @@ ${FIG.sumOps()}
 <tr><td>5</td><td>Toplama noktasını bloğun <b>arkasına</b> kaydırma</td><td>$Z=G(X\pm Y)$</td><td>$Z=GX\pm GY$: diğer kola <b>$G$</b> eklenir</td></tr>
 <tr><td>6</td><td>Düğümü (çıkış alma) bloğun <b>önüne</b> kaydırma</td><td>$Y=GX$</td><td>kola <b>$G$</b> eklenir</td></tr>
 <tr><td>7</td><td>Düğümü bloğun <b>arkasına</b> kaydırma</td><td>$Y=GX$</td><td>kola <b>$1/G$</b> eklenir</td></tr>
+</table>
+<h4>Kurallar nereden geliyor? (hepsi basit cebir)</h4>
+<div class="box tip"><span class="t">Kullanılan bilgiler</span><b>(i)</b> Blok: çıkış = $G\times$ giriş &nbsp;·&nbsp; <b>(ii)</b> Toplayıcı: çıkış = girişlerin işaretli toplamı &nbsp;·&nbsp; <b>(iii)</b> Düğüm: aynı sinyal her kola aynen gider. İki diyagram <b>aynı giriş–çıkış denklemini</b> veriyorsa eşdeğerdir.</div>
+<table>
+<tr><th>Kural</th><th>Adım adım</th></tr>
+<tr><td>1 Seri</td><td>$Y=G_1R,\ C=G_2Y\Rightarrow C=G_2G_1R$ ⇒ $G_1G_2$.</td></tr>
+<tr><td>2 Paralel</td><td>$C=G_1R\pm G_2R=(G_1\pm G_2)R$ ⇒ $G_1\pm G_2$ (ortak $R$ parantezine alınır).</td></tr>
+<tr><td>3 Geri besleme</td><td>$E=R\mp HC$ (ii), $C=GE$ (i) ⇒ $C=G(R\mp HC)\Rightarrow C(1\pm GH)=GR\Rightarrow\dfrac CR=\dfrac G{1\pm GH}$.</td></tr>
+<tr><td>4 Toplayıcıyı bloğun <b>önüne</b></td><td>Önce: $Z=GX\pm Y$. Sonra: $G$ ortak parantez: $Z=G\left(X\pm\dfrac YG\right)$ ⇒ $Y$ kolunda blok $\dfrac1G$ olmalı.</td></tr>
+<tr><td>5 Toplayıcıyı bloğun <b>arkasına</b></td><td>Önce: $Z=G(X\pm Y)$. Sonra dağıt: $Z=GX\pm GY$ ⇒ $Y$ kolunda blok $G$ olmalı.</td></tr>
+<tr><td>6 Düğümü bloğun <b>önüne</b></td><td>Önce $Y=GX$ düğümden bloğun <i>çıkışından</i> alınıyor. Düğümü bloğun girişine alırsan $Y$ yine $GX$ olmalı ⇒ düğümden sonra $G$ bloğu eklenir.</td></tr>
+<tr><td>7 Düğümü bloğun <b>arkasına</b></td><td>Önce $X$ bloğun <i>girişinden</i> alınıyor. Düğümü bloğun çıkışına alırsan elinde $GX$ var; $X$’i geri bulmak için $\dfrac1G$ bloğu eklenir.</td></tr>
 </table>
 ${KS4G([5, 6, 7],'Toplama noktası işlemleri ve temel kurallar')}
 <h4>Kuralların şekilleri</h4>
@@ -2415,7 +2570,6 @@ ${FIG.sinav1blok()}
 TOPICS.push({
 id:'k5', no:5, title:'İşaret Akış Diyagramları, Mason Formülü ve Sistem Modelleme', slide:'KS_05 – İşaret Akış Diyagramları',
 konu: String.raw`
-<div class="box tip"><span class="t">Sınav önceliği: YÜKSEK</span>2020-21 Güz vizesi S3 doğrudan “işaret akış yöntemiyle indirgeyerek TF bulunuz” idi. Mason formülü + dokunmayan döngü mantığı şart. Slaytın ikinci yarısı: <b>köprü devresi</b> ve <b>DC motor modeli</b>.</div>
 
 <h3>5.1 Neden işaret akış diyagramı?</h3>
 <p>Çok karmaşık sistemlerde blok indirgeme çok zaman alır. Alternatif: <b>işaret akış diyagramı (İAD)</b> + <b>Mason formülü</b>: tek adımda genel TF.</p>
@@ -2448,6 +2602,8 @@ ${FIG.kolKurallari()}
 ${FIG.sfgConv()}
 
 <h3>5.4 Mason kazanç formülü</h3>
+<div class="box tip"><span class="t">Bu bölümde kullanılan bilgiler</span><b>(i)</b> Düğüm (node) = sinyal; dal (branch) = kazanç ile çarpma &nbsp;·&nbsp; <b>(ii)</b> Bir düğüme gelen tüm dalların toplamı o düğümün değeridir &nbsp;·&nbsp; <b>(iii)</b> Blok diyagramdaki geri besleme sonucu $\dfrac G{1+GH}$ (Konu 4); Mason bunu çok döngülü yapılara genelleştirir. Tek döngü örneği: $P_1=G$, $L_1=-GH$, $\Delta=1-L_1=1+GH$, $\Delta_1=1$ ⇒ $\dfrac{G}{1+GH}$ ✓.</div>
+<p><b>Adım adım yöntem:</b> (1) ileri yolları ve $P_k$’ları yaz → (2) tüm döngüleri bul, $L_i$ (işaretiyle) yaz → (3) dokunmayan döngü çiftlerini bul → (4) $\Delta$’yı kur → (5) her yol için $\Delta_k$’yı (o yola dokunmayan döngülerle) kur → (6) formüle koy.</p>
 $$\boxed{\ \frac{C(s)}{R(s)}=\frac1\Delta\sum_{k=1}^{n}P_k\,\Delta_k\ }$$
 <ul>
 <li>$P_k$: $k$. ileri yol kazancı, $n$: ileri yol sayısı.</li>
@@ -2724,13 +2880,6 @@ $$\boxed{\frac{C}{R}=\frac{G_1G_2G_3-G_1G_2G_4(1+G_3H_3)}{(1+G_1H_1+G_1G_2H_2)(1
 TOPICS.push({
 id:'k8', no:'5B', title:'Hocanın El Yazısı Soruları (Köprü, Potansiyometre, DC Motor)', slide:'KS_05 – s.27–37 (el yazısı)',
 konu: String.raw`
-<div class="box tip"><span class="t">Sınav önceliği: ÇOK YÜKSEK</span>5. ders slaytının sonunda (s.27–37) hocanın <b>kendi el yazısıyla</b> çözdüğü dört model var. Hepsinde aynı kalıp işliyor: <b>fiziksel denklemler → her denklem bir blok → iç döngüleri indirge → (istenirse) işaret akış diyagramı + Mason</b>. Son sınavın 4. sorusu (blok diyagramdan $C/D$ ve İAD) tam bu kalıp. Burada her birini hocanın sırasıyla, şekilleriyle ve ara adımlarıyla çözüyorum.
-<ol style="margin:6px 0 0 18px">
-<li><b>Wheatstone köprüsü</b> — $V_2/V_1$ (blok), $I_1/V_1$ (İAD + Mason) + <i>ödev:</i> kapasitörlü köprü $V_o/V_1$</li>
-<li><b>Potansiyometreli konum hata dedektörü</b> (S.P. / P.V.)</li>
-<li><b>Fırçalı sabit mıknatıslı DC motor</b> — blok diyagram, $\omega/E_a$, $\Theta/E_a$, 1. mertebe sadeleştirme ($K,\tau$)</li>
-<li><b>DC motor hız kontrol döngüsü</b></li>
-</ol></div>
 
 <h3>5B.1 Örnek: Wheatstone köprüsü</h3>
 <div class="ex"><span class="t">Soru (hoca).</span> Şekildeki köprüde $V_1$ giriş, $V_2$ (orta uçlar arası, ölçü aletinin akımı $I_0=0$) çıkıştır. <b>(a)</b> $V_2/V_1=\,?$ — blok diyagramını çiz ve bul. <b>(b)</b> $I_1/V_1=\,?$ ve $I_2/V_1=\,?$ — işaret akış diyagramı + Mason.
@@ -2920,7 +3069,6 @@ a:String.raw`
 TOPICS.push({
 id:'k6', no:6, title:'Elektronik Devrelerin Modellemesi (RLC ve OPAMP)', slide:'KS_06 – Elektronik Devrelerin Modellemesi 1–2',
 konu: String.raw`
-<div class="box tip"><span class="t">Sınav önceliği: YÜKSEK</span>Çıkmışlarda elektronik devre sorusu her sınavda var: 2018 S6 (RC), 2020-21 Güz S5 (çift OPAMP PID) ve “sınav sorusu 3” (iki kademeli RC, kesim frekansı, MATLAB). Mantık hep aynı: <b>empedans + gerilim bölücü</b> ya da <b>KCL/KVL</b> ile $U_o/U_i$.</div>
 <p>Slayt notu: elektrik devrelerinde gerilim $u(t)\,/\,U(s)$ ile gösterilir (mekanikteki hız $v$ ile karışmasın).</p>
 
 <h3>6.1 Kirchhoff yasaları</h3>
@@ -3055,6 +3203,8 @@ $$\frac{U_o}{U_i}=\frac{P_1\Delta_1}{\Delta}=\frac{1}{R_1R_2C_1C_2\,s^2+(R_2C_2+
 <div class="ex"><span class="t">Örnek 5.5 – RC devresinin frekans analizi.</span>
 ${FIG.rc('55')}
 $G(s)=\dfrac1{1+sRC}$, $s=j\omega$: $|G(j\omega)|=\dfrac1{\sqrt{1+(\omega RC)^2}}$, faz $\varphi=-\arctan(\omega RC)$.<br><b>Nasıl bulunur?</b> Transfer fonksiyonunda $s$ yerine $j\omega$ yaz (sinüsoidal giriş, kalıcı hal). Karmaşık sayının boyu = genlik oranı, açısı = faz kaymasıdır. Ör. $R=1$ kΩ, $C=1$ µF ($RC=1$ ms): $\omega=1000$ rad/s’de $|G|=\dfrac1{\sqrt2}=0.707$, faz $=-45^\circ$ (tam kesim frekansı); $\omega=10\,000$ rad/s’de $|G|=0.0995$ (yaklaşık $\%10$), faz $-84^\circ$: yüksek frekans bastırılır.</div>
+<div class="box tip"><span class="t">Bu bölümde kullanılan bilgiler</span><b>(i)</b> Sinüzoidal giriş için $s=j\omega$ yazılır (frekans cevabı) &nbsp;·&nbsp; <b>(ii)</b> Karmaşık $a+jb$: boyu $\sqrt{a^2+b^2}$, açısı $\arctan(b/a)$ &nbsp;·&nbsp; <b>(iii)</b> Bölümde boy = boyların oranı, açı = açıların farkı: $\left|\dfrac1{1+j\omega RC}\right|=\dfrac1{\sqrt{1+(\omega RC)^2}}$, faz $=0-\arctan(\omega RC)$.</div>
+<p><b>Adım adım:</b> $G(s)=\dfrac1{1+sRC}$ → $s=j\omega$: $G(j\omega)=\dfrac1{1+j\omega RC}$ → payın boyu 1, açısı $0^\circ$; paydanın boyu $\sqrt{1+(\omega RC)^2}$, açısı $\arctan(\omega RC)$ → genlik $=\dfrac1{\sqrt{1+(\omega RC)^2}}$, faz $=-\arctan(\omega RC)$. Kesim: $\omega RC=1$ ⇒ genlik $\dfrac1{\sqrt2}$, faz $-45^\circ$.</p>
 <p>Kesim frekansı $\omega_c$: kazancın DC (ya da maksimum) değerinin $1/\sqrt2$ ($-3$ dB) olduğu frekans: $|G(j\omega_c)|=\dfrac{|G|_{max}}{\sqrt2}$. Birinci mertebe RC alçak geçiren: $\omega_c=\dfrac1{RC}=\dfrac1\tau$, $f_c=\dfrac1{2\pi RC}$ ($f=\omega/2\pi$). $\omega_c$’de faz $-45^\circ$.</p>
 
 <h3>6.5 Operasyonel yükselteç (OPAMP) devreleri</h3>
@@ -3316,110 +3466,150 @@ $$u_o(t)=\underbrace{1}_{\text{sürekli hal}}\ \underbrace{-\tfrac43e^{-t}+\tfra
 TOPICS.push({
 id:'k7', no:7, title:'Geçici Rejim Cevabı: 1. Mertebeden Sistemler', slide:'KS_07 – Sistemlerin Geçici Rejim Cevaplarının İncelenmesi (1. mertebe)',
 konu: String.raw`
-<div class="box tip"><span class="t">Sınav önceliği: YÜKSEK</span>Hocanın 7. ders slaytı. Konu 4–6’da bulduğumuz transfer fonksiyonlarının <b>zaman cevabını</b> yorumlamayı öğretir. Bu slaytta yalnız <b>1. mertebe</b> sistem var: $\dfrac{1}{\tau s+1}$ ve $\dfrac{K}{\tau s+1}$ — darbe / basamak / rampa / parabol girişlerine cevap, zaman sabiti $\tau$, %63–%95–%98 kuralı. 2. mertebe (KS_08) şimdilik bu nota dahil değil.</div>
-
-<h3>7.1 Geçici ve sürekli hal; iyi bir cevap neye denir?</h3>
-${KS7G([3,4,5],'Geçici/sürekli hal, düşük–yüksek kazanç grafiği, karakteristik denklem')}
+<h3>7.1 Geçici ve sürekli hal</h3>
 <ul>
-<li><b>Geçici hal cevabı:</b> girişi uyguladıktan sonra çıkışın başlangıç durumundan sürekli hale geçerken gösterdiği davranış.</li>
-<li><b>Sürekli hal cevabı:</b> geçici davranış bittikten sonra ($t\to\infty$) çıkışın koruduğu davranış.</li>
-<li>Cevabı <b>karakteristik denklem</b> belirler: transfer fonksiyonunun paydasındaki polinom. Mertebesi = sistemin mertebesi ($\tau s+1$ ⇒ 1. mertebe).</li>
+<li><b>Geçici hal:</b> girişi uyguladıktan sonra çıkışın sürekli değere ulaşana kadarki davranışı.</li>
+<li><b>Sürekli hal:</b> geçici davranış bittikten sonra ($t\to\infty$) çıkışın aldığı değer.</li>
+<li>Cevabı transfer fonksiyonunun paydası belirler. Paydanın derecesi sistemin mertebesidir ($\tau s+1$ ⇒ 1. mertebe).</li>
+<li><b>İyi bir cevap:</b> hızlı olmalı, aşım/titreşim az olmalı, hata küçük olmalı (çıkış referansın %2 veya %5 bandına oturmalı).</li>
 </ul>
-<div class="box def"><span class="t">Hocanın el yazısı (sayfa 4): iyi cevap</span>
-<ol>
-<li><b>Hızlı</b> olması (cevap süresinin kısa olması).</li>
-<li><b>Aşım ve titreşimin az</b> olması.</li>
-<li><b>Hatanın küçük</b> olması: çıkış, referansın <b>%2 veya %5</b> bandına oturmalı.</li>
-</ol>
-Grafikte “yüksek kazançlı” çıkış hızlı ama aşımlı, “düşük kazançlı” yavaş ama sakin. Kazanç arttıkça hız artar, aşım da artar: <i>hız ↔ aşım uzlaşması</i>.</div>
 
-<h3>7.2 Dört test girişi</h3>
-<p>Sistemin zaman cevabını bulmak için girişi s-düzleminde yazıp $C(s)=G(s)\,R(s)$ çarpar, ters Laplace alırız. Standart girişler (genlik/eğim $A$ ise hepsi $A$ ile çarpılır):</p>
+<h3>7.2 İdeal 1. mertebe sistem ve zaman sabiti $\tau$</h3>
+$$G(s)=\frac{C(s)}{R(s)}=\frac{1}{\tau s+1},\qquad \tau=RC\ \ (\text{RC alçak geçiren filtre})$$
+<p>Sistemin hızını belirleyen tek sayı <b>zaman sabiti $\tau$</b>’dur. Pay 1 olduğu için çıkış sonunda girişe oturur (kazanç 1). Bu sistem tek kutba sahiptir: $s=-1/\tau$.</p>
+<h4>$\tau$ kaç saniyedir? ($1\tau,\ 2\tau,\ 3\tau$ ne demek?)</h4>
+<p>$\tau$ bir <b>sayıdır (saniye cinsinden)</b>; $1\tau,\ 2\tau,\ 3\tau$ ise bu sayının katlarıdır, yani zaman anlarıdır. Önce $\tau$’yu bul, sonra katlarını çarp:</p>
 <table>
-<tr><th>Giriş</th><th>$r(t)$</th><th>$R(s)$</th><th>$A$ katsayılıysa</th></tr>
-<tr><td>Birim darbe (impuls)</td><td>$\delta(t)$ ($t=0$’da 1, sonra 0)</td><td>$1$</td><td>$A$</td></tr>
-<tr><td>Birim basamak</td><td>$1$ ($t>0$)</td><td>$\dfrac1s$</td><td>$\dfrac As$</td></tr>
-<tr><td>Birim rampa</td><td>$t$</td><td>$\dfrac1{s^2}$</td><td>$\dfrac A{s^2}$</td></tr>
-<tr><td>Birim parabol</td><td>$t^2$</td><td>$\dfrac2{s^3}$</td><td>$\dfrac{2A}{s^3}$</td></tr>
+<tr><th>Elinde ne var?</th><th>$\tau$ nasıl bulunur?</th></tr>
+<tr><td>Devre ($R,C$)</td><td>$\tau=R\cdot C$. Örn. $10\ \text{k}\Omega\cdot100\ \text{nF}=10^4\cdot10^{-7}=0.001$ s</td></tr>
+<tr><td>Transfer fonksiyonu</td><td>Paydayı $\tau s+1$ biçimine getir, $s$’in katsayısı $\tau$’dur. $\dfrac{1}{0.5s+1}\Rightarrow\tau=0.5$ s. $\dfrac{3}{2s+4}=\dfrac{0.75}{0.5s+1}\Rightarrow\tau=0.5$ s</td></tr>
+<tr><td>Kutup</td><td>$s=-p$ ise $\tau=1/p$. Kutup $s=-4$ ⇒ $\tau=0.25$ s</td></tr>
+<tr><td>Basamak grafiği</td><td>Son değerin $0.632$ katına ulaşılan zaman $=\tau$</td></tr>
 </table>
-<div class="box"><span class="t">Hatırlatma</span>Her giriş bir öncekinin integralidir (darbe → basamak → rampa → parabol): $s$ ile bölmek integral almak demek. Bu yüzden cevaplar da birbirinin integrali olur (7.4–7.6’da göreceğiz).</div>
+<p><b>Katları:</b> $\tau=0.5$ s ise $1\tau=0.5$ s, $2\tau=1$ s, $3\tau=1.5$ s, $4\tau=2$ s. Bu anlarda basamak cevabı sırasıyla son değerin %63, %86.5, %95, %98’idir. Yani “$3\tau$’da %95” demek, “0.5 s’lik $\tau$’da $t=1.5$ s’de %95” demektir.</p>
+<p>Aşağıdaki dört bölümde her test girişi için aynı yol izlenir:</p>
+<ol>
+<li><b>$r(t)\to R(s)$:</b> giriş fonksiyonunu Laplace tablosuyla s’e çevir (örn. $r(t)=u(t)\Rightarrow R(s)=\dfrac1s$).</li>
+<li><b>$C(s)=G(s)\,R(s)$:</b> $\dfrac{C(s)}{R(s)}=G(s)$ olduğundan <b>çapraz çarpımla</b> çıkışı bul.</li>
+<li><b>Kısmi kesir:</b> $C(s)$’i tablodaki basit terimlere ayır.</li>
+<li><b>Ters Laplace:</b> her terimi tablodan $t$’ye çevir ⇒ $c(t)$.</li>
+</ol>
 
-<h3>7.3 İdeal 1. mertebe sistem ve zaman sabiti $\tau$</h3>
-$$\frac{C(s)}{R(s)}=\frac{1}{\tau s+1},\qquad \tau=RC\ \ (\text{alçak geçiren RC filtre})$$
-<p>1. mertebe sistemin dinamiğini belirleyen <b>tek</b> parametre zaman sabiti $\tau$’dur. Pay sabiti 1 olduğu için “ideal kalıp” denir: çıkış sonunda girişe oturur (kazanç 1).</p>
-
-<h4>Birim darbe cevabı</h4>
-<p>$R(s)=1$ ⇒ $C(s)=\dfrac{1}{\tau s+1}=\dfrac{1/\tau}{s+1/\tau}$ ⇒</p>
+<h3>7.3 Birim darbe</h3>
+<h4>Giriş</h4>
+${FIG.giris('darbe')}
+<p>$\delta(t)$: yalnız $t=0$’da var, sonra 0. Laplace tanımında $e^{-st}$ yalnız $t=0$’da değerlendirilir ($e^0=1$):</p>
+$$R(s)=\int_0^\infty\delta(t)e^{-st}dt=1$$
+<p>Genlik $A$ ise $R(s)=A$.</p>
+<h4>Çıkış</h4>
+<div class="box tip"><span class="t">Kullanılan bilgiler</span>$C=G\,R$ &nbsp;·&nbsp; $\dfrac1{s+a}\to e^{-at}$ &nbsp;·&nbsp; sabit çarpan dışarı çıkar. (Konu 2)</div>
+<p><b>1)</b> Girişi s’e çevir: $r(t)=\delta(t)\Rightarrow R(s)=1$. Transfer fonksiyonu tanımı $\dfrac{C(s)}{R(s)}=\dfrac1{\tau s+1}$; <b>çapraz çarpımla</b> $C(s)=R(s)\cdot\dfrac1{\tau s+1}=\dfrac1{\tau s+1}$.<br>
+<b>2)</b> Paydayı kalıba getir: $\tau s+1=\tau\left(s+\dfrac1\tau\right)$ ⇒ $C(s)=\dfrac1\tau\cdot\dfrac1{s+1/\tau}$.<br>
+<b>3)</b> Ters Laplace ($a=1/\tau$):</p>
 $$c(t)=\frac1\tau\,e^{-t/\tau}$$
-<p>$t=0$’da $c=1/\tau$ (en büyük değer), $t\to\infty$’da $0$’a üstel azalma. $t=\tau$’da başlangıç değerinin %37’si kalır.</p>
+<p>$t=0$’da $1/\tau$’dan başlar, 0’a üstel iner. Darbe cevabı transfer fonksiyonunun kendisidir; kazançlı sistemde $\dfrac{K}{\tau}e^{-t/\tau}$.</p>
+<div class="ex"><span class="t">Örnek.</span> $R=10\ \text{k}\Omega,\ C=100\ \text{nF}$ olan RC devresinin ($G=\dfrac1{RCs+1}$) birim darbe cevabını bulunuz.<br>
+<b>1)</b> $\tau=RC=10^4\cdot10^{-7}=10^{-3}=0.001$ s (1 ms).<br>
+<b>2)</b> $c(t)=\dfrac1\tau e^{-t/\tau}=1000\,e^{-1000t}$. Başlangıç değeri $c(0)=1/\tau=1000$.<br>
+Aşağıdaki grafik bu örneğin cevabıdır.</div>
 ${FIG.impulse1()}
-<div class="ex"><span class="t">Slayt sayısal örneği.</span> $R=10\ \text{k}\Omega,\ C=100\ \text{nF}$ ⇒ $\tau=RC=10^4\cdot10^{-7}=10^{-3}=0.001$ s. Darbe cevabı $c(t)=1000\,e^{-1000t}$. (İlk değer $1/\tau=1000$, 1 ms sonra $1000e^{-1}=368$.)</div>
-<p><b>Kazançlı hali</b> $\dfrac{K}{\tau s+1}$ için darbe cevabı $\dfrac{K}{\tau}e^{-t/\tau}$ (hocanın el yazısı sayfa 21: başlangıç değeri $K/\tau$).</p>
-${KS7G([6,8,21],'1. mertebe TF, darbe cevabı ve el yazısı çözümü')}
-
-<h3>7.4 Birim basamak cevabı (EN ÇOK sorulan)</h3>
-<p>$R(s)=\dfrac1s$ ⇒ $C(s)=\dfrac{1}{s(\tau s+1)}=\dfrac{1/\tau}{s\,(s+1/\tau)}$.</p>
-<p><b>Kısmi kesir</b> (hocanın yöntemi: tabloda $\dfrac1{s(s+a)}\ \to\ \dfrac1a(1-e^{-at})$, burada $a=\dfrac1\tau$):</p>
-$$c(t)=\frac1\tau\cdot\frac{1}{1/\tau}\bigl(1-e^{-t/\tau}\bigr)=\boxed{\,1-e^{-t/\tau}\,}$$
-<p>Hızlı kontrol (kısmi kesirle): $\dfrac1{s(\tau s+1)}=\dfrac1s-\dfrac{\tau}{\tau s+1}=\dfrac1s-\dfrac1{s+1/\tau}$ ⇒ $c=1-e^{-t/\tau}$ ✓.</p>
-<div class="box def"><span class="t">Geçici ve sürekli bileşen (hocanın el yazısı, sayfa 12)</span>
-$c(t)=\underbrace{1}_{\text{sürekli hal (S.H.)}}\ \underbrace{-\,e^{-t/\tau}}_{\text{geçici hal (G.H.)}}$.<br>
-$t\to\infty$ için $c=1$: bu <b>sürekli hal bileşeni</b>; $t\to\infty$’da $0$’a giden $-e^{-t/\tau}$ ise <b>geçici rejim bileşeni</b>dir.</div>
-
-<h4>$\tau$ katlarında değerler (ezberle)</h4>
+<h4>$1\tau,\ 2\tau,\ 3\tau$ anlarında çıkış değeri nasıl hesaplanır?</h4>
+<p>Çıkış değerini bulmak için $c(t)=\dfrac1\tau e^{-t/\tau}$ denkleminde $t$ yerine istenen anı yaz. $t$ bir $\tau$ katı olduğunda ($t=k\tau$) üstteki $t/\tau$ sadeleşir ve sadece $k$ kalır:</p>
+$$c(k\tau)=\frac1\tau\,e^{-k\tau/\tau}=\frac1\tau\,e^{-k}$$
+<p>Yani başlangıç değeri $\dfrac1\tau$’yu $e^{-k}$ ile çarpmak yeter. Bu yüzden oranlar her sistemde aynıdır, yalnız başlangıç değeri $\dfrac1\tau$ değişir.</p>
 <table>
-<tr><th>$t$</th><th>$0$</th><th>$\tau$</th><th>$2\tau$</th><th>$3\tau$</th><th>$4\tau$</th><th>$5\tau$</th><th>$\infty$</th></tr>
-<tr><td>$c(t)$</td><td>0</td><td><b>0.632</b> (%63)</td><td>0.865</td><td><b>0.950</b> (%95)</td><td><b>0.982</b> (%98)</td><td>0.993</td><td>1</td></tr>
-<tr><td>Kalan hata</td><td>%100</td><td>%36.8</td><td>%13.5</td><td>%5</td><td>%1.8</td><td>%0.7</td><td>0</td></tr>
+<tr><th>An</th><th>Hesap</th><th>Başlangıç değerinin kaçı?</th><th>Örnekte ($\tau=1$ ms, $\tfrac1\tau=1000$)</th></tr>
+<tr><td>$t=0$</td><td>$e^{0}=1$</td><td>%100</td><td>$1000$</td></tr>
+<tr><td>$t=1\tau$ (1 ms)</td><td>$e^{-1}\approx0.368$</td><td>%37</td><td>$368$</td></tr>
+<tr><td>$t=2\tau$ (2 ms)</td><td>$e^{-2}\approx0.135$</td><td>%13.5</td><td>$135$</td></tr>
+<tr><td>$t=3\tau$ (3 ms)</td><td>$e^{-3}\approx0.050$</td><td>%5</td><td>$50$</td></tr>
+<tr><td>$t=4\tau$ (4 ms)</td><td>$e^{-4}\approx0.018$</td><td>%1.8</td><td>$18$</td></tr>
+<tr><td>$t=5\tau$ (5 ms)</td><td>$e^{-5}\approx0.007$</td><td>%0.7</td><td>$7$</td></tr>
+</table>
+<p><b>Adımlar:</b> (1) $\tau$’yu bul (burada $RC=1$ ms). (2) İstenen anı $\tau$’nun katı olarak yaz ($2$ ms $=2\tau$). (3) $e^{-k}$’yi hesapla ($e^{-2}=0.135$). (4) Başlangıç değeriyle çarp ($1000\cdot0.135=135$). Zaman $\tau$’nun tam katı değilse ($t=1.5$ ms) doğrudan $\dfrac1\tau e^{-t/\tau}=1000\,e^{-1.5}=223$ yaz.</p>
+
+<h3>7.4 Birim basamak</h3>
+<h4>Giriş</h4>
+${FIG.giris('basamak')}
+<p>$r(t)=1$ ($t>0$). Laplace tanımından:</p>
+$$R(s)=\int_0^\infty e^{-st}dt=\left[-\frac1se^{-st}\right]_0^\infty=\frac1s$$
+<p>Genlik $A$ ise $R(s)=\dfrac As$.</p>
+<h4>Çıkış</h4>
+<div class="box tip"><span class="t">Kullanılan bilgiler</span>$C=G\,R$ &nbsp;·&nbsp; kısmi kesir (kapatma yöntemi) &nbsp;·&nbsp; $\dfrac1s\to u(t)$ ($t\ge0$’da 1), $\ \dfrac1{s+a}\to e^{-at}$. (Konu 2)</div>
+<p><b>1)</b> Girişi s’e çevir: $r(t)=u(t)\Rightarrow R(s)=\dfrac1s$. $\dfrac{C(s)}{R(s)}=\dfrac1{\tau s+1}$ ⇒ çapraz çarpımla $C(s)=R(s)\cdot\dfrac1{\tau s+1}=\dfrac1{s(\tau s+1)}=\dfrac{1/\tau}{s\left(s+\frac1\tau\right)}$.<br>
+<b>2)</b> Kısmi kesre ayır: $\dfrac{A}{s}+\dfrac{B}{s+1/\tau}$. $A$: $s$’i kapat, $s=0$ koy ⇒ $A=\dfrac{1/\tau}{1/\tau}=1$. $B$: $\left(s+\frac1\tau\right)$’yı kapat, $s=-\frac1\tau$ koy ⇒ $B=\dfrac{1/\tau}{-1/\tau}=-1$.<br>
+<b>3)</b> $C(s)=\dfrac1s-\dfrac1{s+1/\tau}$ ⇒ ters Laplace:</p>
+$$c(t)=u(t)-e^{-t/\tau}=1-e^{-t/\tau}\quad(t\ge0)$$
+<p>Kontrol: ilk değer $c(0)=\lim sC=0$, son değer $c(\infty)=1$, $c(\tau)=1-e^{-1}=0.632$.</p>
+<table>
+<tr><th>$t$</th><th>$\tau$</th><th>$2\tau$</th><th>$3\tau$</th><th>$4\tau$</th><th>$5\tau$</th></tr>
+<tr><td>$c(t)$</td><td><b>0.632</b></td><td>0.865</td><td><b>0.950</b></td><td><b>0.982</b></td><td>0.993</td></tr>
 </table>
 ${FIG.firstOrder()}
 <ul>
-<li><b>%5 hata kriteri</b> ⇒ oturma süresi $t_o=3\tau$. <b>%2 hata kriteri</b> ⇒ $t_o=4\tau$.</li>
-<li>Başlangıç eğimi $\dfrac{dc}{dt}\Big|_{0}=\dfrac1\tau$: teğet çizgisi $t=\tau$’da son değere (1) ulaşır. (Çizimde zaman sabitini bulmanın yolu.)</li>
+<li>Oturma süresi: <b>%5</b> hata için $3\tau$, <b>%2</b> hata için $4\tau$.</li>
+<li>Başlangıç eğimi $\dfrac1\tau$: başlangıçtaki teğet $t=\tau$’da son değere ulaşır.</li>
+<li>Aşım ve titreşim yoktur (tek gerçek kutup).</li>
 </ul>
-<div class="box"><span class="t">Slayt sorusu: neden $5\tau, 6\tau,\ldots$ hesaplanmaz?</span>Çıkış $4\tau$’da zaten %98’e geldi; <b>%2 tolerans bandının içine girdi</b>. Üstel yaklaşım hiç bitmez ($e^{-t/\tau}$ hiçbir zaman tam 0 olmaz), ama mühendislik olarak “oturdu” demek için kriter yeter: %5 için $3\tau$, %2 için $4\tau$. Sonrası pratikte fark yaratmaz.</div>
-<div class="box"><span class="t">Hocanın el yazısı notu (sayfa 13)</span>“Cevap %2 ve %5 hata ile oturuyorsa kabul edilebilir sınırlardadır.” Bu yapı aynı zamanda <b>alçak geçiren filtre</b>dir (yüksek frekanslı bileşenleri keser). Örnek: motor + takojeneratör (TG): $0\ \text{V}\leftrightarrow0$ rpm, $10\ \text{V}\leftrightarrow2000$ rpm; tako çıkışına seri $R$, paralel $C$ ($\tau=RC$) bağlanır; çıkıştaki kısa süreli gürültü sivri uçları (sayfa 13’teki $\Delta t$) yutulur. <i>(El yazısı bazı yerlerde okunaksız; genel fikir budur.)</i></div>
-${KS7G([11,12,13,14],'Basamak cevabı, el yazısı çözümü, RC alçak geçiren filtre örneği')}
-
-<h4>İdeal olmayan 1. mertebe: $\dfrac{K}{\tau s+1}$</h4>
-<p>Pay sabiti $K\ne1$ ise sistem “kalıba uymaz”: çıkış referansa <b>oturmaz</b>, $K$’ya oturur.</p>
-$$C(s)=\frac1s\cdot\frac{K}{\tau s+1}=\frac{K/\tau}{s(s+1/\tau)}\ \Rightarrow\ c(t)=K\bigl(1-e^{-t/\tau}\bigr)=\underbrace{K}_{\text{S.H.}}-\underbrace{K\,e^{-t/\tau}}_{\text{G.H.}}$$
+<h4>Kazançlı hali: $G=\dfrac{K}{\tau s+1}$</h4>
+<p>Pay $K$ olunca çıkış $K$ ile çarpılır: $c(t)=K\bigl(1-e^{-t/\tau}\bigr)$. Çıkış girişe değil <b>$K$’ya</b> oturur; hata $e_{ss}=1-K$. $K$ hızı değiştirmez, hız yine $\tau$’dur.</p>
 ${FIG.stepK()}
-<ul>
-<li>$K>1$ ⇒ çıkış referansın <b>üstüne</b> oturur; $K<1$ ⇒ <b>altına</b> (el yazısı sayfa 12’deki iki çizim).</li>
-<li>Birim basamakta kalıcı hal hatası: $e_{ss}=1-K$ (yalnızca $K=1$ ise sıfır).</li>
-<li>Oturma süreleri yine $\tau$’ya bağlı ($3\tau,\ 4\tau$ — kendi son değerinin %95’i/%98’i için). $K$ hızı <b>değiştirmez</b>.</li>
-</ul>
-<div class="box tip"><span class="t">Grafikten TF bulma (sınav kalıbı)</span>Cevap eğrisi üstel yükseliyorsa: (1) sürekli değer $\Rightarrow K$; (2) $c=0.632\,K$ olduğu an $\Rightarrow\tau$; (3) $\dfrac{K}{\tau s+1}$. Kontrol: $4\tau$’da $0.98K$ olmalı.</div>
 
-<h3>7.5 Birim rampa cevabı</h3>
-<p>$R(s)=\dfrac1{s^2}$ ⇒ $C(s)=\dfrac{1}{s^2(\tau s+1)}$. Kısmi kesir:</p>
-$$\frac{1}{s^2(\tau s+1)}=\frac1{s^2}-\frac{\tau}{s}+\frac{\tau}{s+1/\tau}\ \Rightarrow\ \boxed{c(t)=t-\tau+\tau\,e^{-t/\tau}}$$
-<p>Eğim $A$ ise $c(t)=A\bigl(t-\tau+\tau e^{-t/\tau}\bigr)$ (slayt sayfa 17).</p>
+<h3>7.5 Birim rampa</h3>
+<h4>Giriş</h4>
+${FIG.giris('rampa')}
+<p>$r(t)=t$. Kısmi integrasyonla ($u=t,\ dv=e^{-st}dt$):</p>
+$$R(s)=\int_0^\infty te^{-st}dt=\left[-\frac tse^{-st}\right]_0^\infty+\frac1s\int_0^\infty e^{-st}dt=\frac1{s^2}$$
+<p>Eğim $A$ ise $R(s)=\dfrac A{s^2}$.</p>
+<h4>Çıkış</h4>
+<div class="box tip"><span class="t">Kullanılan bilgiler</span>$C=G\,R$ &nbsp;·&nbsp; katlı kutupta kısmi kesir ($s^2$ için $\frac1{s^2}$ ve $\frac1s$ terimi) &nbsp;·&nbsp; $\dfrac1{s^2}\to t$, $\dfrac1s\to1$, $\dfrac1{s+a}\to e^{-at}$. (Konu 2)</div>
+<p><b>1)</b> Girişi s’e çevir: $r(t)=t\Rightarrow R(s)=\dfrac1{s^2}$. $\dfrac{C(s)}{R(s)}=\dfrac1{\tau s+1}$ ⇒ çapraz çarpımla $C(s)=\dfrac1{s^2}\cdot\dfrac1{\tau s+1}=\dfrac1{s^2(\tau s+1)}$.<br>
+<b>2)</b> Kısmi kesir: $\dfrac A{s^2}+\dfrac Bs+\dfrac D{\tau s+1}$. Payda eşitle: $1=A(\tau s+1)+Bs(\tau s+1)+Ds^2$. Katsayılar: sabit ⇒ $A=1$; $s$ ⇒ $A\tau+B=0\Rightarrow B=-\tau$; $s^2$ ⇒ $B\tau+D=0\Rightarrow D=\tau^2$.<br>
+<b>3)</b> $C(s)=\dfrac1{s^2}-\dfrac\tau s+\dfrac{\tau}{s+1/\tau}$ ⇒ ters Laplace:</p>
+$$c(t)=t-\tau+\tau\,e^{-t/\tau}$$
+<p>Hata $e(t)=t-c(t)=\tau\bigl(1-e^{-t/\tau}\bigr)\to\tau$. Çıkış rampayı <b>sabit $\tau$ kadar gecikmeyle</b> izler: $e_{ss}=\tau$ (eğim $A$ ise $A\tau$). $\tau$ küçüldükçe hata küçülür.</p>
 ${FIG.ramp1()}
-<ul>
-<li>Hata $e(t)=r-c=\tau\bigl(1-e^{-t/\tau}\bigr)\ \xrightarrow{t\to\infty}\ \tau$: çıkış rampayı <b>sabit bir $\tau$ kadar gecikmeyle</b> izler. Kalıcı hal hatası $e_{ss}=A\tau$ (sonlu).</li>
-<li>Yorum: $\tau$ küçüldükçe rampa izleme hatası da küçülür (hızlı sistem).</li>
-</ul>
 
-<h3>7.6 Birim parabol cevabı</h3>
-<p>$R(s)=\dfrac{2}{s^3}$ ⇒ $C(s)=\dfrac{2}{s^3(\tau s+1)}$. Önce $\dfrac{1}{s^3(\tau s+1)}=\dfrac1{s^3}-\dfrac\tau{s^2}+\dfrac{\tau^2}{s}-\dfrac{\tau^2}{s+1/\tau}$; 2 ile çarp ve ters Laplace al:</p>
+<h3>7.6 Birim parabol</h3>
+<h4>Giriş</h4>
+${FIG.giris('parabol')}
+<p>$r(t)=t^2$. Kısmi integrasyonla ($u=t^2,\ dv=e^{-st}dt$):</p>
+$$R(s)=\int_0^\infty t^2e^{-st}dt=\frac2s\int_0^\infty te^{-st}dt=\frac2s\cdot\frac1{s^2}=\frac2{s^3}$$
+<p>Eğim artışı $A$ ise $R(s)=\dfrac{2A}{s^3}$. Kısa yol: $\dfrac{t^2}2\to\dfrac1{s^3}$, yani $t^2\to\dfrac2{s^3}$ (2’yi unutma).</p>
+<h4>Çıkış</h4>
+<div class="box tip"><span class="t">Kullanılan bilgiler</span>$C=G\,R$ &nbsp;·&nbsp; katlı kutupta kısmi kesir ($s^3$ için $\frac1{s^3},\frac1{s^2},\frac1s$) &nbsp;·&nbsp; $\dfrac1{s^3}\to\dfrac{t^2}2$, $\dfrac1{s^2}\to t$, $\dfrac1s\to1$, $\dfrac1{s+a}\to e^{-at}$. (Konu 2)</div>
+<p><b>1)</b> Girişi s’e çevir: $r(t)=t^2\Rightarrow R(s)=\dfrac2{s^3}$. $\dfrac{C(s)}{R(s)}=\dfrac1{\tau s+1}$ ⇒ çapraz çarpımla $C(s)=\dfrac2{s^3}\cdot\dfrac1{\tau s+1}=\dfrac2{s^3(\tau s+1)}$. Önce 2’yi dışarıda tutup $\dfrac1{s^3(\tau s+1)}$’i ayır.<br>
+<b>2)</b> $\dfrac{A}{s^3}+\dfrac B{s^2}+\dfrac Ds+\dfrac E{\tau s+1}$. Payda eşitleyip katsayıları karşılaştır: $A=1,\ B=-\tau,\ D=\tau^2,\ E=-\tau^3$.<br>
+<b>3)</b> $\dfrac1{s^3(\tau s+1)}=\dfrac1{s^3}-\dfrac\tau{s^2}+\dfrac{\tau^2}s-\dfrac{\tau^2}{s+1/\tau}$ ⇒ ters Laplace: $\dfrac{t^2}2-\tau t+\tau^2-\tau^2e^{-t/\tau}$.<br>
+<b>4)</b> 2 ile çarp:</p>
 $$c(t)=t^2-2\tau t+2\tau^2-2\tau^2e^{-t/\tau}$$
-<div class="box warn"><span class="t">Slayt notu</span>Slaytta (sayfa 20) sonuç eksik yazılmış görünüyor ($t^2-\tau e^{-t/\tau}$ gibi). MATLAB satırında verilen $T^2-Tt+t^2/2-T^2e^{-t/T}$ ise <b>$R=1/s^3$</b> ($r=t^2/2$) içindir; $R=2/s^3$ için hepsi 2 ile çarpılır — yukarıdaki sonuç. Kontrol: $\tau\to0$ için $c\to t^2$ ✓.</div>
-<ul>
-<li>Hata $e=r-c=2\tau t-2\tau^2+2\tau^2e^{-t/\tau}\ \xrightarrow{t\to\infty}\ \infty$: 1. mertebe sistem parabolik girişi <b>izleyemez</b>, hata sonsuza gider.</li>
-</ul>
-${KS7G([17,20],'Rampa ve parabol cevapları (slayt)')}
+<p>Hata $e=r-c=2\tau t-2\tau^2+2\tau^2e^{-t/\tau}$, $t\to\infty$’da sonsuza gider: 1. mertebe sistem parabolik girişi <b>izleyemez</b>.</p>
 
-<h3>7.7 İdeal 1. mertebenin davranış analizi (slayt sayfa 23)</h3>
-<ol>
-<li>Çıkışta <b>aşım ve titreşim yoktur</b> (tek reel kutup $s=-1/\tau$).</li>
-<li><b>Kalıcı hal hatası yoktur</b> ($K=1$): %2 / %5 tolerans bandında çıkış referansa oturur.</li>
-<li>Davranış tamamen $\tau$’ya bağlı: $\tau$ küçüldükçe hız artar, oturma kısalır; $\tau$ büyüdükçe yavaşlar.</li>
-<li>$1\tau$’da %63, $3\tau$’da %95 (%5 hata), $4\tau$’da %98 (%2 hata).</li>
-</ol>
-${KS7G([22,23],'Kalıba uymayan 1. mertebe ve davranış analizi')}
-<div class="box tip"><span class="t">Özet kart</span>$G=\dfrac{K}{\tau s+1}$ &nbsp;|&nbsp; kutup $s=-\dfrac1\tau$ &nbsp;|&nbsp; basamak: $c=K(1-e^{-t/\tau})$, $c(\tau)=0.632K$, $t_o(\%5)=3\tau$, $t_o(\%2)=4\tau$ &nbsp;|&nbsp; darbe: $\dfrac K\tau e^{-t/\tau}$ &nbsp;|&nbsp; rampa: $e_{ss}=A\tau$ ($K=1$ için) &nbsp;|&nbsp; parabol: $e\to\infty$.<br>Devreden: $\tau=RC$ (Konu 6, Örnek 5.1) ⇒ aynı $1/(RCs+1)$.</div>
+<h3>7.7 Dört girişin özeti</h3>
+<table>
+<tr><th>Giriş</th><th>$r(t)$</th><th>$R(s)$</th><th>Cevap $c(t)$ ($G=\frac1{\tau s+1}$)</th><th>Hata</th></tr>
+<tr><td>Darbe</td><td>$\delta(t)$</td><td>$1$</td><td>$\frac1\tau e^{-t/\tau}$</td><td>—</td></tr>
+<tr><td>Basamak</td><td>$1$</td><td>$\frac1s$</td><td>$1-e^{-t/\tau}$</td><td>$0$</td></tr>
+<tr><td>Rampa</td><td>$t$</td><td>$\frac1{s^2}$</td><td>$t-\tau+\tau e^{-t/\tau}$</td><td>$\tau$</td></tr>
+<tr><td>Parabol</td><td>$t^2$</td><td>$\frac2{s^3}$</td><td>$t^2-2\tau t+2\tau^2-2\tau^2e^{-t/\tau}$</td><td>$\infty$</td></tr>
+</table>
+<p>Her giriş bir öncekinin integralidir (darbe → basamak → rampa → parabol): $s$’e bölmek integral almaktır, cevaplar da birbirinin integralidir.</p>
+
+<h3>7.8 Grafik okuma</h3>
+<ul>
+<li>Yatay eksen zaman, dikey eksen sinyal. $r(t)$ giriş (kesikli), $c(t)$ çıkış. $\tau$ ile $T$ aynı şeydir ($T=RC$). $T_1\lt T_2\lt T_3$ farklı zaman sabitleridir: küçük $\tau$ = hızlı sistem.</li>
+<li>Basamak cevabında her eğri kendi $\tau$’sunda son değerin <b>%63’üne</b> ulaşır.</li>
+</ul>
+${FIG.tauKars()}
+<p><b>Grafikten $G(s)$ bulma:</b> (1) $c(0)=0$ ise $\dfrac{K}{\tau s+1}$ biçimindedir. (2) Eğrinin oturduğu değer $K$’dır (giriş birim basamaksa). (3) $0.632K$ değerinin karşılık geldiği zaman $\tau$’dur. (4) $G=\dfrac K{\tau s+1}$. Kontrol: $4\tau$’da $0.98K$ olmalı.</p>
+<div class="ex"><span class="t">Örnek.</span> Eğri 0’dan başlıyor, 3’e oturuyor, $1.9$ değerine $t=2$ s’de ulaşıyor ⇒ $K=3,\ \tau=2$ ⇒ $G=\dfrac3{2s+1}$.</div>
+<table>
+<tr><th>Giriş</th><th>$c(t)$ grafiği</th><th>Ne okunur?</th></tr>
+<tr><td>Darbe</td><td>$1/\tau$’dan başlar, 0’a iner</td><td>başlangıç değeri $=1/\tau$</td></tr>
+<tr><td>Basamak</td><td>0’dan $K$’ya üstel yükselir</td><td>$K$ ve $\tau$ ($0.632K$)</td></tr>
+<tr><td>Rampa</td><td>rampaya paralel bir doğruya yaklaşır</td><td>aradaki fark $=\tau$</td></tr>
+<tr><td>Parabol</td><td>parabolün altında kalır</td><td>fark büyür (izleyemez)</td></tr>
+</table>
 `,
 q:[
 {tag:'slayt', src:'KS_07 – R=10 kΩ, C=100 nF (sayısal örnek)', q:String.raw`
